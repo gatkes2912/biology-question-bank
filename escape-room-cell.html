@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>חדר בריחה – משמרת לילה במכון התא</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a1120;--card:#0f1a2e;--line:#1f2f4a;--ink:#eef3fa;--mut:#8ea0ba;--cy:#22d3ee;--mint:#5eead4;--bad:#ff8a80;--gold:#ffd166}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,#122039,var(--bg) 60%);color:var(--ink);font-family:Heebo,'Segoe UI',Arial,sans-serif;line-height:1.6;min-height:100vh}
+#bar{position:sticky;top:0;z-index:5;display:none;align-items:center;justify-content:space-between;padding:8px 16px;background:#0a1120ee;border-bottom:1px solid var(--line);font-size:20px;font-weight:800}
+#bar button{background:none;border:0;font-size:20px;cursor:pointer;color:var(--ink)}
+#pen{color:var(--bad);font-size:14px;min-width:70px}
+main{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:20px;margin:0 0 20px}
+p{margin:0 0 16px;font-size:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px}
+.card h2{font-size:20px;margin:0 0 12px}
+input{font:inherit;font-size:18px;width:100%;padding:16px;border-radius:16px;border:1px solid var(--line);background:#080e1a;color:var(--ink);margin-bottom:14px}
+.go{font:inherit;font-weight:800;font-size:18px;width:100%;padding:16px;border:0;border-radius:18px;cursor:pointer;color:#06222a;background:linear-gradient(90deg,var(--cy),var(--mint));box-shadow:0 8px 30px #22d3ee33}
+.note{color:var(--mut);font-size:15px;margin:12px 0 0}
+.ban{border-radius:20px;border:1px solid var(--line);padding:20px;background:linear-gradient(135deg,#0e2a3f,#14304a 50%,#0d1c30);margin-bottom:20px}
+.ban h2{margin:0;font-size:22px}.ban small{color:var(--mut);font-size:15px}
+.slots{display:flex;gap:6px;margin:14px 0 10px;flex-wrap:wrap}
+.sl{width:34px;height:38px;border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;background:#0a1424}
+.sl.on{color:var(--gold);border-color:var(--gold)}
+.pg{height:6px;background:#0a1424;border-radius:6px;overflow:hidden}.pg i{display:block;height:100%;background:linear-gradient(90deg,var(--cy),var(--mint))}
+.tl{position:relative;padding-inline-start:0}
+.st{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.ic{flex:none;width:46px;height:46px;border-radius:50%;border:2px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;font-size:20px}
+.st.cur .ic{border-color:var(--cy);box-shadow:0 0 18px #22d3ee66}
+.st.dn .ic{border-color:var(--mint);color:var(--gold);font-weight:800}
+.bx{flex:1;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 16px;text-align:right;color:var(--ink);font:inherit;opacity:.6}
+.st.cur .bx{opacity:1;border-color:var(--cy);cursor:pointer}.st.dn .bx{opacity:.85}
+.bx b{display:block;font-size:17px}.bx span{color:var(--mut);font-size:14px}
+.msg{display:flex;gap:10px;align-items:flex-start;margin-bottom:14px}
+.av{flex:none;width:36px;height:36px;border-radius:50%;background:#a78bfa;color:#1b1040;font-weight:800;display:flex;align-items:center;justify-content:center}
+.bub{background:#16233b;border:1px solid var(--line);border-radius:16px;padding:12px 16px;flex:1}
+.bub small{color:var(--mut);display:block;font-size:13px}
+.step{border-color:var(--cy)}
+.tag{color:var(--cy);font-size:14px;font-weight:700}
+.q{font-size:19px;font-weight:700;margin:6px 0 14px}
+.opt{display:flex;justify-content:space-between;align-items:center;width:100%;font:inherit;text-align:right;background:#0b1424;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;cursor:pointer}
+.opt:hover{border-color:var(--cy)}.opt.bad{border-color:var(--bad);background:#2a1418}.opt.ok{border-color:var(--mint);background:#0f2b2a}
+.k{flex:none;margin-inline-start:12px;border:1px solid var(--line);border-radius:6px;padding:0 8px;font-size:14px;color:var(--mut)}
+.hb{font:inherit;font-weight:700;background:#0b1424;color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:12px 18px;cursor:pointer;margin-top:6px}
+.hint{color:var(--gold);margin:12px 0 0;font-size:16px}
+.big{font-size:64px;font-weight:800;color:var(--gold);text-align:center;margin:6px 0}
+.back{background:none;border:0;color:var(--mut);font:inherit;cursor:pointer;margin-bottom:10px;padding:0}
+</style>
+</head>
+<body>
+<div id="bar"><button id="mu" aria-label="סאונד">🔊</button><span id="tm">0:00</span><span id="pen"></span></div>
+<main id="app"></main>
+<script>
+const WORD='חלוקתהפחתה',PEN=15,HP=20,PROF='פרופ’ לב';
+// each station: emoji, title, meta, who, case, letter, steps [question, right, wrong1, wrong2, wrong3, hint]
+const ST=[
+{e:'🧱',n:'התא שלא נותן לאף אחד להיכנס',m:'נ.ל. · חוקרת, בת 29',w:'נועה · חוקרת',l:'ק',c:'התאים בדגימה שלי מסננים בקפדנות מה נכנס אליהם ומה יוצא מהם. אני לא מצליחה להבין מי אחראי לזה. עזרו לי.',s:[
+['מהו המבנה הבסיסי של קרום התא?','דו-שכבה של פוספוליפידים עם חלבונים משובצים בה','שכבה אחת של DNA','רשת של סיבי כישור','דופן של תאית בלבד','ראשי הפוספוליפידים אוהבי מים והזנבות דוחי מים.'],
+['איזה רכיב בקרום אחראי בעיקר להעברת חומרים מסוימים פנימה והחוצה?','חלבוני הובלה','סיבי כישור','מולקולות DNA','כרומטידות','חלבונים משובצים בקרום.'],
+['מה פירוש "חדיר באופן סלקטיבי"?','חומרים מסוימים עוברים בקרום בקלות ואחרים לא','כל החומרים עוברים בו בחופשיות','רק מים עוברים בו','שום חומר אינו עובר בו','סלקטיבי פירושו בררני.']]},
+{e:'🥀',n:'הצמח שהתכווץ בצלחת',m:'ר.ג. · חוקר, בן 41',w:'רן · חוקר',l:'ה',c:'הנחתי תאי צמח בתמיסת מלח מרוכזת מאוד, והתאים התכווצו לנגד עיניי. מה קרה שם?',s:[
+['לאן נעים המים בתהליך האוסמוזה?','מאזור שריכוז המים בו גבוה לאזור שריכוז המים בו נמוך','מאזור שריכוז המים בו נמוך לאזור שריכוז המים בו גבוה','רק אל תוך התא','רק אל מחוץ לתא','המים נעים לכיוון הריכוז הגבוה של המומסים.'],
+['מה קרה לתאים בתמיסה המרוכזת?','מים יצאו מהתאים והם התכווצו','מים נכנסו אליהם והם התפוצצו','מלח נכנס והמים נשארו במקומם','לא קרה דבר','בתמיסה יש פחות מים מאשר בתא.'],
+['איזה סוג הובלה דורש השקעת אנרגיה (ATP)?','הובלה פעילה','דיפוזיה','אוסמוזה','דיפוזיה מוקלת','הובלה נגד שיפוע הריכוז.']]},
+{e:'🔥',n:'האנזים שהפסיק לעבוד',m:'ד.ל. · חוקרת, בת 36',w:'דנה · חוקרת',l:'ת',c:'חיממתי אנזים בחום עז, והוא איבד לגמרי את פעילותו. את החומר עצמו לא שיניתי בכלל.',s:[
+['מה קורה לאנזים בטמפרטורה גבוהה מאוד?','מבנהו המרחבי נפגם והוא מאבד פעילות','הוא פועל מהר יותר ללא הגבלה','הוא הופך ל-DNA','הוא הופך לשומן','האנזים הוא חלבון, ולצורתו יש חשיבות לתפקוד.'],
+['מהו אנזים?','חלבון שמזרז תגובה כימית','חומצה גרעינית שמאחסנת מידע','סוכר שמספק אנרגיה','אברון בתא','מדובר במזרז ביולוגי.'],
+['איך נקרא החומר שאליו נקשר האנזים ושעליו הוא פועל?','מצע','סיב כישור','קולטן בגרעין','כרומטידה','האתר הפעיל של האנזים נקשר אליו.']]},
+{e:'🔋',n:'הסוללה של התא',m:'מ.א. · חוקר, בן 33',w:'מתן · חוקר',l:'ח',c:'תאי שריר פועלים בקצב מטורף והאנרגיה שלהם אוזלת. מאיפה היא מגיעה?',s:[
+['באיזה אברון מופק רוב ה-ATP בתא אאוקריוטי?','מיטוכונדריון','ריבוזום','גרעינון','ליזוזום','זו "תחנת הכוח" של התא.'],
+['מה קורה בנשימה תאית?','גלוקוז מתפרק בעזרת חמצן ומופק ATP','נוצר גלוקוז מפחמן דו-חמצני','ה-DNA משתכפל','נוצרים חלבונים בריבוזום','החמצן מגיע דרך הדם.'],
+['לשם מה משמש ה-ATP בתא?','מקור אנרגיה זמין לתהליכי התא','אחסון מידע גנטי','בניית קרום התא','פירוק אנזימים','מדובר במטבע האנרגיה.']]},
+{e:'🧬',n:'מ-DNA לחלבון',m:'ת.פ. · חוקרת, בת 44',w:'תמר · חוקרת',l:'פ',c:'התא שלי מייצר חלבון חדש. אני רוצה להבין איך המידע שבגן הופך לחלבון.',s:[
+['איך נקרא התהליך שבו נוצרת מולקולת RNA על תבנית של DNA?','תעתוק','תרגום','שכפול','מיוזה','התהליך מתרחש בגרעין.'],
+['היכן מתרחש התרגום, כלומר בניית החלבון?','בריבוזום','בגרעינון','בקרום התא','בסיבי הכישור','זה האברון שבונה חלבונים.'],
+['מה קובע את סדר חומצות האמינו בחלבון?','רצף הבסיסים בגן ובמולקולת ה-RNA','גודל התא','מספר הכרומוזומים בתא','סוג קרום התא','המידע כתוב בחומצות הגרעין.']]},
+{e:'⏱️',n:'השעון של התא',m:'ל.ש. · חוקרת, בת 27',w:'ליאור · חוקרת',l:'ו',c:'תא בצלחת גדל, משכפל DNA ואז מתכונן לחלוקה, אבל אני לא בטוחה באיזה סדר.',s:[
+['באיזה שלב של האינטרפאזה משוכפל ה-DNA?','שלב S','שלב G1','שלב G2','מיטוזה','השם של השלב הוא אות אחת.'],
+['למה חשוב לשכפל את ה-DNA לפני החלוקה?','כדי שבתאי הבת יישמר מלוא המטען הגנטי','כדי שהתא יקטן','כדי שייווצרו תאים הפלואידים','כדי שקרום הגרעין ייעלם','תאי הבת צריכים לקבל עותק שלם.'],
+['מה מצבם של תאים שאינם מתחלקים כלל?','הם נשארים בשלב הגידול הראשון ואינם משכפלים DNA','הם נמצאים תמיד בשלב S','הם נמצאים תמיד במיטוזה','הם משכפלים DNA ללא הפסקה','מדובר בשלב הראשון באינטרפאזה.']]},
+{e:'🔬',n:'העתק מדויק',m:'ה.כ. · חוקר, בן 52',w:'הראל · חוקר',l:'ה',c:'פצע בעור התחיל להגליד. אני רוצה להבין איך נוצרים תאים חדשים ולמה הם זהים לישנים.',s:[
+['מה מתקבל בסיום מיטוזה?','שני תאי בת זהים לתא האם','ארבעה תאים הפלואידים','שני תאים הפלואידים','תא אחד עם כפל כרומוזומים','זו חלוקה שמשמרת את המטען הגנטי.'],
+['מה נפרד בזמן המיטוזה?','כרומטידות אחיות','זוגות כרומוזומים הומולוגיים','ריבוזומים','קרום הגרעין והמיטוכונדריה','הן נפרדות בעזרת סיבי הכישור.'],
+['למה משמשת המיטוזה בגוף?','לגדילה ולתיקון רקמות','ליצירת גמטות','להפחתת מספר הכרומוזומים','ליצירת שונות גנטית רבה','מדובר בתאי גוף סומטיים.']]},
+{e:'🧩',n:'זוגות וסטים',m:'ש.ו. · חוקרת, בת 31',w:'שירה · חוקרת',l:'ל',c:'בתא גוף אנושי יש 46 כרומוזומים ובתא זרע רק 23. אני רוצה להבין את הקשר.',s:[
+['מהם תאים הפלואידים?','תאים עם מערכת אחת של כרומוזומים (n)','תאים עם מערכת כפולה של כרומוזומים (2n)','תאים ללא DNA','תאי גוף רגילים','תאי רבייה הם כאלה.'],
+['מהם כרומוזומים הומולוגיים?','זוג כרומוזומים, אחד מהאב ואחד מהאם, עם אותם גנים','שתי כרומטידות אחיות','שני כרומוזומים זהים לחלוטין באללים שלהם','כרומוזום והרנ״א שלו','הם יכולים להכיל אללים שונים.'],
+['לסוס יש 32 כרומוזומים בתא רבייה. כמה יש בתא גוף שלו?','64','32','16','128','תא גוף הוא דיפלואידי.']]},
+{e:'✂️',n:'חלוקה בשני שלבים',m:'א.מ. · חוקר, בן 38',w:'איתי · חוקר',l:'ת',c:'בשחלה ובאשך מתרחשת חלוקה מיוחדת שמייצרת תאי רבייה. מה מיוחד בה?',s:[
+['כמה חלוקות עוקבות כוללת המיוזה?','שתיים','אחת','שלוש','אפס','הן עוקבות זו לזו.'],
+['מה נפרד בחלוקה הראשונה של המיוזה?','כרומוזומים הומולוגיים','כרומטידות אחיות','ריבוזומים','תאי גוף','הם מסתדרים בזוגות במישור המשווה.'],
+['מה מתקבל בסיום המיוזה?','ארבעה תאים הפלואידים','שני תאים דיפלואידים','ארבעה תאים דיפלואידים','שני תאים הפלואידים','בכל תא יש מחצית ממספר הכרומוזומים.']]},
+{e:'🧪',n:'הילדה עם הכרומוזום העודף',m:'ח.נ. · חוקרת, בת 40',w:'חן · חוקרת',l:'ח',c:'בקריוטיפ של ילדה נראו שלושה עותקים של כרומוזום 21 במקום שניים. מה קרה כאן?',s:[
+['איזו תסמונת נובעת מעודף של כרומוזום 21?','תסמונת דאון','פיברוזיס ציסטית','המופיליה','פנילקטונוריה','זו הדוגמה בסיכום המיוזה.'],
+['כיצד נוצר העודף?','אי-הפרדה של כרומוזומים במיוזה','תרגום שגוי בריבוזום','אוסמוזה בקרום התא','שכפול ATP','הפרדה שלא התרחשה כשורה.'],
+['מה מגדיל את השונות הגנטית בין תאי רבייה?','הפרדה בלתי תלויה של זוגות הומולוגיים','מיטוזה','שכפול DNA בלבד','הובלה פעילה','כל זוג נפרד בלי קשר לזוגות האחרים.']]}
+];
+const $=s=>document.querySelector(s),A=$('#app'),HE=['א','ב','ג','ד'];
+let S={n:'',t:0,done:[],hints:{},mute:false,run:false,ac:null};
+const sh=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+const fmt=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+function snd(f,d=.15){if(S.mute)return;try{S.ac=S.ac||new AudioContext();const o=S.ac.createOscillator(),g=S.ac.createGain();o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(S.ac.destination);o.start();o.stop(S.ac.currentTime+d)}catch(e){}}
+function add(sec){S.t+=sec;$('#tm').textContent=fmt(S.t);$('#pen').textContent='+'+sec+' שניות';setTimeout(()=>$('#pen').textContent='',1500)}
+$('#mu').onclick=()=>{S.mute=!S.mute;$('#mu').textContent=S.mute?'🔇':'🔊'};
+function intro(){
+ A.innerHTML=`<h1>🧫 הודעה דחופה מפרופ’ לב, מנהלת מכון המחקר לביולוגיה של התא</h1>
+ <p>אתם הצוות התורן הלילה. המכון עמוס, ועשרה חוקרים וחוקרות מחכים לכם בחדרים השונים.</p>
+ <p>בכל תחנה: הבינו איזה תהליך תאי עומד מאחורי התופעה. כל תחנה שתפתרו תקנה לכם כרטיס גישה עם אות אחת.</p>
+ <p>הדלת היחידה החוצה נפתחת רק בקוד. כל האותות יחד מרכיבות ביטוי אחד, אבל הן לא מגיעות לפי הסדר.</p>
+ <p>כל טעות עולה בזמן יקר. אפשר להתקשר אליי לרמז, אבל גם זה עולה. מי שיוצא ראשון, הולך לישון ראשון. בהצלחה.</p>
+ <div class="card"><h2>מי התורנים הלילה?</h2><input id="nm" placeholder="שם או שני שמות" autocomplete="off"><button class="go" id="st">🧫 מתחילים משמרת (השעון מתחיל לרוץ)</button><p class="note">המשחק משתמש בסאונד. אפשר להשתיק בכל רגע מהכפתור למעלה.</p></div>`;
+ $('#st').onclick=()=>{S.n=$('#nm').value.trim()||'התורנים';S.t=0;S.done=[];S.hints={};$('#bar').style.display='flex';if(!S.run){S.run=true;S.iv=setInterval(()=>{if(S.run){S.t++;$('#tm').textContent=fmt(S.t)}},1000)}snd(520);map()};
+}
+function map(){
+ const n=S.done.length,cur=n;
+ A.innerHTML=`<div class="ban"><h2>קומה 3 · מכון התא</h2><small>${n} מתוך 10 תחנות הושלמו</small>
+ <div class="slots">${ST.map((s,k)=>`<div class="sl ${S.done[k]?'on':''}">${S.done[k]?s.l:'?'}</div>`).join('')}</div><div class="pg"><i style="width:${n*10}%"></i></div></div>
+ <div class="tl">${ST.map((s,k)=>`<div class="st ${k<cur?'dn':k===cur?'cur':''}"><div class="ic">${k<cur?s.l:k===cur?s.e:'🔒'}</div><button class="bx" data-k="${k}"><b>${s.n}</b><span>מעבדה, חדר ${k+1} · ${s.m}</span></button></div>`).join('')}
+ <div class="st ${n===10?'cur':''}"><div class="ic">${n===10?'🚪':'🔒'}</div><button class="bx" data-k="10"><b>דלת היציאה</b><span>נפתחת רק בקוד</span></button></div></div>`;
+ A.querySelectorAll('.bx').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(k===cur){k===10?door():station(k,0)}});
+}
+function station(k,i){
+ const s=ST[k],p=s.s[i];S.hints[k]=S.hints[k]||0;
+ const o=sh([{x:p[1],ok:1},{x:p[2]},{x:p[3]},{x:p[4]}]);
+ A.innerHTML=`<button class="back" id="bk">→ חזרה למפה</button>
+ <div class="msg"><div class="av">${s.w[0]}</div><div class="bub"><small>${s.w}</small>${s.c}</div></div>
+ <div class="card step"><div class="tag">שלב ${i+1} מתוך 3</div><div class="q">${p[0]}</div>
+ ${o.map((a,j)=>`<button class="opt" data-j="${j}"><span>${a.x}</span><span class="k">${HE[j]}</span></button>`).join('')}
+ <button class="hb" id="hb"${S.hints[k]?' disabled style="opacity:.5;cursor:default"':''}>${S.hints[k]?'📞 כבר השתמשתם ברמז בחדר הזה':`📞 התקשרו ל${PROF}: רמז אחד לחדר (+${HP} שניות)`}</button><div class="hint" id="hn"></div></div>`;
+ $('#bk').onclick=map;
+ $('#hb').onclick=()=>{if(S.hints[k])return;S.hints[k]=1;add(HP);snd(300,.2);$('#hn').textContent='רמז: '+p[5];$('#hb').disabled=true;$('#hb').style.opacity='.5';$('#hb').style.cursor='default';$('#hb').textContent='📞 כבר השתמשתם ברמז בחדר הזה'};
+ A.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+  if(o[b.dataset.j].ok){b.classList.add('ok');snd(660);setTimeout(()=>i<2?station(k,i+1):reward(k),600)}
+  else{b.classList.add('bad');snd(180,.25);add(PEN)}
+ });
+}
+function reward(k){
+ S.done[k]=true;snd(880,.3);const s=ST[k];
+ A.innerHTML=`<div class="card"><div class="tag">התחנה הושלמה</div><h2>${s.n}</h2><p>${s.w.split(' · ')[0]} מודה לכם. קיבלתם כרטיס גישה עם האות:</p><div class="big">${s.l}</div><p class="note">שמרו אותה, האותות לא מגיעות לפי סדר הביטוי.</p><button class="go" id="nx">${k<9?'חזרה למפה':'לדלת היציאה'}</button></div>`;
+ $('#nx').onclick=map;
+}
+function door(){
+ A.innerHTML=`<button class="back" id="bk">→ חזרה למפה</button><div class="card"><div class="tag">דלת היציאה</div><h2>הקלידו את קוד היציאה</h2><p>האותות שאספתם מופיעות במפה בסדר שבו קיבלתם אותן. סדרו אותן לשתי מילים.</p><div class="slots">${ST.map(s=>`<div class="sl on">${s.l}</div>`).join('')}</div><input id="cd" placeholder="הקלידו את הביטוי" autocomplete="off"><button class="go" id="op">🚪 פתחו את הדלת</button><div class="hb" id="hb" style="display:inline-block${S.hints.door?';opacity:.5':''}">${S.hints.door?'📞 כבר השתמשתם ברמז בחדר הזה':`📞 התקשרו ל${PROF}: רמז אחד (+${HP} שניות)`}</div><div class="hint" id="hn"></div><div class="hint" id="er" style="color:var(--bad)"></div></div>`;
+ $('#bk').onclick=map;
+ $('#hb').onclick=()=>{if(S.hints.door)return;S.hints.door=1;add(HP);$('#hb').style.opacity='.5';$('#hb').textContent='📞 כבר השתמשתם ברמז בחדר הזה';$('#hn').textContent='רמז: שתי מילים (5 אותיות כל אחת). זהו שם החלוקה שבה נוצרים תאי רבייה הפלואידים.'};
+ $('#op').onclick=()=>{if($('#cd').value.replace(/[\s"'’״׳]/g,'')===WORD)win();else{snd(180,.25);add(PEN);$('#er').textContent='הדלת נשארה נעולה.'}};
+}
+function win(){
+ S.run=false;clearInterval(S.iv);snd(880,.4);
+ A.innerHTML=`<div class="card"><div class="tag">יצאתם מהמכון!</div><div class="big">חלוקת הפחתה</div><p>כל הכבוד ${S.n}! יצאתם בזמן של <b>${fmt(S.t)}</b> (כולל תוספות זמן).</p><p>מיוזה היא חלוקת ההפחתה: מתא דיפלואידי אחד נוצרים ארבעה תאים הפלואידים, ובהם מחצית ממספר הכרומוזומים וגיוון גנטי רב.</p><button class="go" onclick="S.run=false;S.mute=S.mute;intro();$('#bar').style.display='none'">משמרת חדשה</button></div>`;
+}
+intro();
+</script>
+</body>
+</html>
